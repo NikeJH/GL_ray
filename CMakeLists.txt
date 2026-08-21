@@ -13,5 +13,7 @@ target_include_directories(GL_ray PRIVATE
         ${GLFW_INCLUDE_DIR}
         ${VENDOR_DIR}/glad/include
         ${CMAKE_SOURCE_DIR}/include
+        ${VENDOR_DIR}/imgui/
+        ${VENDOR_DIR}/imgui/backends/
         ${VENDOR_DIR}/glm
 )
