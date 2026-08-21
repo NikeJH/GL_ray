@@ -7,7 +7,7 @@
 #define WIDTH 800
 #define HEIGHT 670
 using namespace std;
-const static std::string BasicPath = "/home/l/CLionProjects/GL_ray/shader";
+const static std::string BasicPath = "/home/l/CLionProjects/GL_ray/shaderFile/";
 const static std::string vertName1 = "cube.vert";
 const static std::string fragName1 = "cube.frag";
 const static std::string vertName2 = "light.vert";
@@ -64,7 +64,7 @@ int main() {
     GLFWwindow *window = glfwCreateWindow(WIDTH,HEIGHT, "Ray", nullptr, nullptr);
     glfwMakeContextCurrent(window);
     gladLoadGLLoader((GLADloadproc) glfwGetProcAddress);
-    cout<<BasicPath + vertName1<<endl;
+    cout << BasicPath + vertName1 << endl;
     Shader lightShader, cubeShader;
     lightShader.BuildShader(BasicPath + vertName1, BasicPath + fragName1);
     cubeShader.BuildShader(BasicPath + vertName2, BasicPath + fragName2);
@@ -88,12 +88,19 @@ int main() {
 
     Camera cma(WIDTH,HEIGHT);
     cma.Register(window);
+    mat4 model, view, projection;
+    cubeShader.SetFloat("ambientStrength", .5f);
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
         glClearColor(0.2f, 0.4f, 0.65f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+        cubeShader.Use();
+        model = mat4(1.f);
+        view = cma.GetView();
         cma.Run(window);
         glfwSwapBuffers(window);
     }
+    cubeShader.ClearSource();
+    lightShader.ClearSource();
     return 0;
 }

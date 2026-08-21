@@ -12,5 +12,6 @@ target_link_libraries(GL_ray ${GLFW_LIBRARIES})
 target_include_directories(GL_ray PRIVATE
         ${GLFW_INCLUDE_DIR}
         ${VENDOR_DIR}/glad/include
+        ${CMAKE_SOURCE_DIR}/include
         ${VENDOR_DIR}/glm
 )
