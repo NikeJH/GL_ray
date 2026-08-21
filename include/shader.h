@@ -16,44 +16,6 @@ private:
 public:
     Shader() : _VAO(0), _VBO(0), _EBO(0), _PROGRAM(0) {
     }
-
-    template<size_t N1>
-    bool VABO(GLuint &VAO, GLuint &VBO, const float (&vertices)[N1], GLenum VERTICE_TYPE) {
-        glGenBuffers(1, &VBO);
-        glGenVertexArrays(1, &VAO);
-        glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, VERTICE_TYPE);
-        glBindVertexArray(VAO);
-        if (VAO && VBO) {
-            _VAO = VAO;
-            _VBO = VBO;
-            return true;
-        } else return false;
-    }
-
-    template<size_t N3, size_t N4>
-    void VAEBO(GLuint &VAO, GLuint &VBO, GLuint &EBO, const int (&indices)[N3], const float (&vertices)[N4]
-               , GLenum VERTICE_TYPE1 = GL_STATIC_DRAW, GLenum VERTICE_TYPE2 = GL_STATIC_DRAW) {
-        glGenBuffers(1, &VBO);
-        glGenVertexArrays(1, &VAO);
-        glGenBuffers(1, &EBO);
-        glBindVertexArray(VAO);
-        glBindBuffer(GL_ARRAY_BUFFER, VBO);
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, EBO);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, VERTICE_TYPE2);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, VERTICE_TYPE1);
-        _VAO = VAO;
-        _VBO = VBO;
-        _EBO = EBO;
-    }
-
-    void ClearSource(GLuint &VAO, GLuint &VBO, GLuint &EBO, GLuint &program) {
-        glDeleteVertexArrays(1, &VAO);
-        glDeleteBuffers(1, &VBO);
-        glDeleteBuffers(1, &EBO);
-        glDeleteProgram(program);
-    }
-
     void ClearSource() {
         glDeleteVertexArrays(1, &_VAO);
         glDeleteBuffers(1, &_VBO);
@@ -297,7 +259,7 @@ public:
 
     void SetMat4(const char *name, const glm::mat4 &value) {
         glUseProgram(_PROGRAM);
-        glUniform3fv(glGetUniformLocation(_PROGRAM, name), 1, value_ptr(value));
+        glUniformMatrix4fv(glGetUniformLocation(_PROGRAM, name), 1,GL_FALSE, value_ptr(value));
     }
 
     void SetFloat(GLuint program, const char *name, float value) {

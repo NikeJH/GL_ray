@@ -16,7 +16,6 @@ private:
     vec3 cameraPos;
     vec3 front;
     vec3 up;
-    GLint viewLoc, projectLoc;
     float yaw, pitch;
     float lastX;
     float lastY;
@@ -33,8 +32,6 @@ private:
     void UpdateView() {
         project = perspective(radians(fov), aspect, 0.1f, 100.f);
         view = lookAt(cameraPos, cameraPos + front, up);
-        glUniformMatrix4fv(viewLoc, 1, GL_FALSE, value_ptr(view));
-        glUniformMatrix4fv(projectLoc, 1, GL_FALSE, value_ptr(project));
     }
 
     static void StaticMouseCallback(GLFWwindow *window, double xpos, double ypos) {
@@ -79,20 +76,20 @@ private:
     }
 
     void MoveView(GLFWwindow *window) {
-        float cameraSpeed = static_cast<float>(2.5 * deltaTime);
+        float cameraSpeed = static_cast<float>(6 * deltaTime);
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
             glfwSetWindowShouldClose(window, true);
         }
-        if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS) {
+        if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS || glfwGetKey(window,GLFW_KEY_W) == GLFW_PRESS) {
             cameraPos += cameraSpeed * front;
         }
-        if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS) {
+        if (glfwGetKey(window, GLFW_KEY_DOWN) == GLFW_PRESS || glfwGetKey(window,GLFW_KEY_S) == GLFW_PRESS) {
             cameraPos -= cameraSpeed * front;
         }
-        if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS) {
+        if (glfwGetKey(window, GLFW_KEY_LEFT) == GLFW_PRESS || glfwGetKey(window,GLFW_KEY_A) == GLFW_PRESS) {
             cameraPos -= normalize(cross(front, up)) * cameraSpeed;
         }
-        if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS) {
+        if (glfwGetKey(window, GLFW_KEY_RIGHT) == GLFW_PRESS || glfwGetKey(window,GLFW_KEY_D) == GLFW_PRESS) {
             cameraPos += normalize(cross(front, up)) * cameraSpeed;
         }
     }
@@ -123,7 +120,8 @@ public:
 
     // 在 Camera 类 public 下添加：
     vec3 GetFront() const { return front; }
-    mat4 GetView() const { return view ;};
+    mat4 GetView() const { return view; };
+    mat4 GetProjection() const { return project; };
 
     void Register(GLFWwindow *window) {
         glfwSetWindowUserPointer(window, this);

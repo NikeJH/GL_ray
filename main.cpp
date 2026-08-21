@@ -1,12 +1,15 @@
 #include <glad/glad.h>
 #include <GLFW/glfw3.h>
+#include <glm/glm.hpp>
+#include <glm/gtc/matrix_transform.hpp>
+#include <glm/gtc/type_ptr.hpp>
 #include <string>
-#include <iostream>
 #include <shader.h>
 #include <camera.h>
 #define WIDTH 800
 #define HEIGHT 670
 using namespace std;
+using namespace glm;
 const static std::string BasicPath = "/home/l/CLionProjects/GL_ray/shaderFile/";
 const static std::string vertName1 = "cube.vert";
 const static std::string fragName1 = "cube.frag";
@@ -55,6 +58,7 @@ const static float vertices[] = {
     -0.5f, 0.5f, 0.5f, 0.0f, 1.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f
 };
+static vec3 lightPos(1.2f, 1.0f, 2.0f);
 
 int main() {
     glfwInit();
@@ -64,10 +68,9 @@ int main() {
     GLFWwindow *window = glfwCreateWindow(WIDTH,HEIGHT, "Ray", nullptr, nullptr);
     glfwMakeContextCurrent(window);
     gladLoadGLLoader((GLADloadproc) glfwGetProcAddress);
-    cout << BasicPath + vertName1 << endl;
     Shader lightShader, cubeShader;
-    lightShader.BuildShader(BasicPath + vertName1, BasicPath + fragName1);
-    cubeShader.BuildShader(BasicPath + vertName2, BasicPath + fragName2);
+    lightShader.BuildShader(BasicPath + vertName2, BasicPath + fragName2);
+    cubeShader.BuildShader(BasicPath + vertName1, BasicPath + fragName1);
 
     GLuint lightVAO, cubeVAO, VBO;
     glGenVertexArrays(1, &lightVAO);
@@ -85,19 +88,40 @@ int main() {
     glVertexAttribPointer(0, 3,GL_FLOAT,GL_FALSE, 6 * sizeof(float), (void *) 0);
     glEnableVertexAttribArray(0);
     glEnable(GL_DEPTH_TEST);
-
+    cubeShader.Use();
     Camera cma(WIDTH,HEIGHT);
     cma.Register(window);
-    mat4 model, view, projection;
+    mat4 model;
+    mat4 view;
+    mat4 projection;
     cubeShader.SetFloat("ambientStrength", .5f);
     while (!glfwWindowShouldClose(window)) {
-        glfwPollEvents();
-        glClearColor(0.2f, 0.4f, 0.65f, 1.f);
+        glClearColor(0.1f, 0.2f, 0.35f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         cubeShader.Use();
         model = mat4(1.f);
         view = cma.GetView();
+        projection = cma.GetProjection();
         cma.Run(window);
+        cubeShader.SetMat4("model",model);
+        cubeShader.SetMat4("view",view);
+        cubeShader.SetMat4("projection",projection);
+        cubeShader.SetVec3("lightColor",vec3(1.f,1.f,1.f));
+        cubeShader.SetVec3("objectColor",vec3(1.0f, 0.5f, 0.31f));
+        cubeShader.SetVec3("lightPos",lightPos);
+        glBindVertexArray(cubeVAO);
+        glDrawArrays(GL_TRIANGLES,0,36);
+        lightShader.Use();
+        model = mat4(1.f);
+        model = translate(model,lightPos);
+        model = scale(model,vec3(.2f));
+        model = rotate(model,radians(30.f),vec3(0,1,0));
+        lightShader.SetMat4("model",model);
+        lightShader.SetMat4("view",view);
+        lightShader.SetMat4("projection",projection);
+        glBindVertexArray(lightVAO);
+        glDrawArrays(GL_TRIANGLES,0,36);
+        glfwPollEvents();
         glfwSwapBuffers(window);
     }
     cubeShader.ClearSource();
