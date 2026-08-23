@@ -3,6 +3,9 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
 #include <glm/gtc/type_ptr.hpp>
+#include <imgui.h>
+#include <imgui_impl_opengl3.h>
+#include <imgui_impl_glfw.h>
 #include <string>
 #include <shader.h>
 #include <camera.h>
@@ -58,6 +61,8 @@ const static float vertices[] = {
     -0.5f, 0.5f, 0.5f, 0.0f, 1.0f, 0.0f,
     -0.5f, 0.5f, -0.5f, 0.0f, 1.0f, 0.0f
 };
+static float ambientStrength = .5f;
+static float cmaYaw;
 static vec3 lightPos(1.2f, 1.0f, 2.0f);
 
 int main() {
@@ -68,11 +73,11 @@ int main() {
     GLFWwindow *window = glfwCreateWindow(WIDTH,HEIGHT, "Ray", nullptr, nullptr);
     glfwMakeContextCurrent(window);
     gladLoadGLLoader((GLADloadproc) glfwGetProcAddress);
-    Shader lightShader, cubeShader;
+
+     Shader lightShader, cubeShader;
     lightShader.BuildShader(BasicPath + vertName2, BasicPath + fragName2);
     cubeShader.BuildShader(BasicPath + vertName1, BasicPath + fragName1);
-
-    GLuint lightVAO, cubeVAO, VBO;
+        GLuint lightVAO, cubeVAO, VBO;
     glGenVertexArrays(1, &lightVAO);
     glGenVertexArrays(1, &cubeVAO);
     glGenBuffers(1, &VBO);
@@ -95,7 +100,15 @@ int main() {
     mat4 view;
     mat4 projection;
     cubeShader.SetFloat("ambientStrength", .5f);
+    ImGuiIO& io = cma.RegisterImgui(window);
+    cmaYaw = cma.GetYaw();
     while (!glfwWindowShouldClose(window)) {
+        ImGui_ImplOpenGL3_NewFrame();
+        ImGui_ImplGlfw_NewFrame();
+        ImGui::NewFrame();
+        ImGui::Begin("Control Face");
+        ImGui::SliderFloat("Ambient Strength",&ambientStrength,0.f,1.f);
+        ImGui::End();
         glClearColor(0.1f, 0.2f, 0.35f, 1.f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
         cubeShader.Use();
@@ -103,6 +116,7 @@ int main() {
         view = cma.GetView();
         projection = cma.GetProjection();
         cma.Run(window);
+        cubeShader.SetFloat("ambientStrength",ambientStrength);
         cubeShader.SetMat4("model",model);
         cubeShader.SetMat4("view",view);
         cubeShader.SetMat4("projection",projection);
@@ -121,6 +135,8 @@ int main() {
         lightShader.SetMat4("projection",projection);
         glBindVertexArray(lightVAO);
         glDrawArrays(GL_TRIANGLES,0,36);
+        ImGui::Render();
+        ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
         glfwPollEvents();
         glfwSwapBuffers(window);
     }

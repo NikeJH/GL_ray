@@ -1,11 +1,13 @@
 #ifndef CAMERA_H
 #define CAMERA_H
 
-#include<glad/glad.h>
 #include<glm/glm.hpp>
 #include<glm/gtc/matrix_transform.hpp>
-#include<glm/gtc/type_ptr.hpp>
 #include<iomanip>
+#include <imgui.h>
+#include <imgui_impl_opengl3.h>
+#include <imgui_impl_glfw.h>
+
 using namespace std;
 using namespace glm;
 
@@ -22,6 +24,9 @@ private:
     float fov, senti;
     float deltaTime, lastTime, aspect;
     bool firstMouse;
+    bool isDown;
+    ImGuiIO io;
+    inline static bool isDisable = false;
 
     void Scroll_Callback(GLFWwindow *window, double xoffset, double yoffset) {
         fov -= (float) yoffset;
@@ -36,7 +41,7 @@ private:
 
     static void StaticMouseCallback(GLFWwindow *window, double xpos, double ypos) {
         Camera *cma = static_cast<Camera *>(glfwGetWindowUserPointer(window));
-        if (cma) {
+        if (cma && !isDisable) {
             cma->Mouse_Callback(window, xpos, ypos);
         } else {
         }
@@ -80,6 +85,22 @@ private:
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS) {
             glfwSetWindowShouldClose(window, true);
         }
+        if (glfwGetKey(window,GLFW_KEY_SPACE) == GLFW_PRESS) {
+            isDown = true;
+        }
+        if (glfwGetKey(window,GLFW_KEY_SPACE) == GLFW_RELEASE) {
+            if (isDown) {
+                isDown = false;
+                firstMouse = true;
+                if (glfwGetInputMode(window,GLFW_CURSOR) == GLFW_CURSOR_NORMAL) {
+                    glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_DISABLED);
+                    isDisable = false;
+                } else if (glfwGetInputMode(window,GLFW_CURSOR) == GLFW_CURSOR_DISABLED) {
+                    glfwSetInputMode(window,GLFW_CURSOR,GLFW_CURSOR_NORMAL);
+                    isDisable = true;
+                }
+            }
+        }
         if (glfwGetKey(window, GLFW_KEY_UP) == GLFW_PRESS || glfwGetKey(window,GLFW_KEY_W) == GLFW_PRESS) {
             cameraPos += cameraSpeed * front;
         }
@@ -108,8 +129,8 @@ public:
            , vec3 _pos = vec3(0.f, 0.f, -4.f)
            , vec2 angle = vec2(90.f, 90.f)
            , vec3 _up = vec3(0.f, 1.f, 0.f)
-    ) : cameraPos(_pos), yaw(angle.x), pitch(angle.y)
-        , up(_up), fov(45.f), senti(0.06f), aspect(WIDTH / HEIGHT)
+    ) : cameraPos(_pos), yaw(angle.x), pitch(angle.y), io{}
+        , up(_up), fov(45.f), senti(0.06f), aspect(WIDTH / HEIGHT), isDown(false)
         , firstMouse(true), deltaTime(0), lastTime(0), lastX(WIDTH / 2.f), lastY(HEIGHT / 2.f) {
         front = vec3(sin(radians(pitch)) * cos(radians(yaw))
                      , cos(radians(pitch))
@@ -119,15 +140,28 @@ public:
     }
 
     // 在 Camera 类 public 下添加：
-    vec3 GetFront() const { return front; }
-    mat4 GetView() const { return view; };
-    mat4 GetProjection() const { return project; };
-
+    [[nodiscard]] vec3 GetFront() const { return front; }
+    [[nodiscard]] mat4 GetView() const { return view; };
+    [[nodiscard]] mat4 GetProjection() const { return project; };
+    [[nodiscard]] float GetYaw(){return yaw;};
+    void SetYaw(float _yaw){yaw = _yaw;};
+    [[nodiscard]] float GetPitch(){return pitch;};
+    void SetPitch(float _pitch){pitch = _pitch;};
     void Register(GLFWwindow *window) {
         glfwSetWindowUserPointer(window, this);
         glfwSetCursorPosCallback(window, StaticMouseCallback);
         glfwSetScrollCallback(window, StaticScrollCallback);
         glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+    }
+
+    [[nodiscard]] ImGuiIO &RegisterImgui(GLFWwindow *window) {
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO &io = ImGui::GetIO();
+        ImGui::StyleColorsDark();
+        ImGui_ImplGlfw_InitForOpenGL(window, true);
+        ImGui_ImplOpenGL3_Init("#version 330 core");
+        return io;
     }
 
     void Run(GLFWwindow *window) {
