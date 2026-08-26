@@ -141,12 +141,14 @@ public:
 
     // 在 Camera 类 public 下添加：
     [[nodiscard]] vec3 GetFront() const { return front; }
-    [[nodiscard]] mat4 GetView() const { return view; };
-    [[nodiscard]] mat4 GetProjection() const { return project; };
-    [[nodiscard]] float GetYaw(){return yaw;};
-    void SetYaw(float _yaw){yaw = _yaw;};
-    [[nodiscard]] float GetPitch(){return pitch;};
-    void SetPitch(float _pitch){pitch = _pitch;};
+    [[nodiscard]] mat4 GetView() const { return view; }
+    [[nodiscard]] mat4 GetProjection() const { return project; }
+    [[nodiscard]] float GetYaw() const { return yaw; };
+    [[nodiscard]] vec3 GetCameraPosition() const { return cameraPos; }
+    void SetYaw(float _yaw) { yaw = _yaw; };
+    [[nodiscard]] float GetPitch() { return pitch; };
+    void SetPitch(float _pitch) { pitch = _pitch; };
+
     void Register(GLFWwindow *window) {
         glfwSetWindowUserPointer(window, this);
         glfwSetCursorPosCallback(window, StaticMouseCallback);
